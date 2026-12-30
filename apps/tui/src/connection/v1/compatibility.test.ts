@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import * as Schema from "effect/Schema";
-import { DEFAULT_SERVER_SETTINGS, ServerSettings } from "@t3tools/contracts";
+import { DEFAULT_SERVER_SETTINGS, ServerSettings } from "@t3tools/contracts/settings";
 import { normalizeV1Config } from "./commonRpc.ts";
 import { OrchestrationThread, OrchestrationEvent } from "./contracts.ts";
 import { applyThreadDetailEvent } from "./threadReducer.ts";

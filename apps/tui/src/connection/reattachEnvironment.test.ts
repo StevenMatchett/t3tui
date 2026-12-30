@@ -1,17 +1,13 @@
-import { ORCHESTRATION_PROTOCOL_VERSION } from "@t3tools/contracts";
+import { ORCHESTRATION_PROTOCOL_VERSION } from "@t3tools/contracts/environment";
 /// <reference types="node" />
 // @effect-diagnostics nodeBuiltinImport:off
 // @effect-diagnostics preferSchemaOverJson:off
 
-import {
-  AuthAccessTokenType,
-  AuthStandardClientScopes,
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  ServerConfig,
-  type ServerConfig as ServerConfigType,
-  WS_METHODS,
-} from "@t3tools/contracts";
+import { AuthAccessTokenType, AuthStandardClientScopes } from "@t3tools/contracts/auth";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import { ServerConfig, type ServerConfig as ServerConfigType } from "@t3tools/contracts/server";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

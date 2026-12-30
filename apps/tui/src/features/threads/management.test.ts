@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "@effect/vitest";
-import { ProjectId, ThreadId } from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { AtomRegistry } from "effect/reactivity";
 
 import { resolveShelfStatus } from "../../app/threadShelves.ts";

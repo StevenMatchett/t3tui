@@ -1,6 +1,7 @@
 // @effect-diagnostics globalTimers:off - Shelf placement is React view state, outside an Effect runtime.
 import type { TuiThreadShell } from "../connection/models.ts";
-import { RunId, type ExecutionEnvironmentCapabilities } from "@t3tools/contracts";
+import { RunId } from "@t3tools/contracts/baseSchemas";
+import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
 import {
   effectiveSnoozed,
   resolveCustomSnooze,

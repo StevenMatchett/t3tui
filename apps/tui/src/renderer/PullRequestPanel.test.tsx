@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "@effect/vitest";
 import { act } from "react";
 import * as Option from "effect/Option";
-import type { GitResolvedPullRequest } from "@t3tools/contracts";
+import type { GitResolvedPullRequest } from "@t3tools/contracts/git";
 import { makeClientFixture } from "../testing/clientFixture.ts";
 import { createTuiTestDriver, type TuiTestDriver } from "../testing/driver.tsx";
 import * as Browser from "../platform/browser.ts";

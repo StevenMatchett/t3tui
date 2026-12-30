@@ -1,4 +1,5 @@
-import { RuntimeRequestId as ApprovalRequestId, UserInputQuestion } from "@t3tools/contracts";
+import { RuntimeRequestId as ApprovalRequestId } from "@t3tools/contracts/baseSchemas";
+import { UserInputQuestion } from "@t3tools/contracts/providerRuntime";
 // V1 compatibility, retained from upstream v0.0.45 (packages/client-runtime/src/pendingRequests.ts).
 import {
   type OrchestrationThreadActivity,

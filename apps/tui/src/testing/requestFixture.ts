@@ -1,9 +1,5 @@
-import {
-  NodeId,
-  ProviderSessionId,
-  OrchestrationV2TurnItem,
-  RuntimeRequestId,
-} from "@t3tools/contracts";
+import { NodeId, ProviderSessionId, RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
+import { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 import { derivePendingThreadRequests } from "@t3tools/client-runtime/state/thread-requests";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";

@@ -1,9 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
-import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import * as Atom from "effect/reactivity/Atom";
 import { useMessages } from "gt-react-native";
 import { useMemo } from "react";
-import { threadKey } from "@t3tools/client-runtime/state/entities";
+import { visibleThreadRefs } from "@t3tools/client-runtime/state/threads";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
   buildPendingNewTasks,
@@ -16,6 +16,7 @@ import { flattenQueuedThreadMessages } from "./thread-outbox-model";
 import { environmentThreadShells } from "./threads";
 import { newTaskComposerDraftsAtom } from "./use-composer-drafts";
 import {
+  editingQueuedMessageIdsAtom,
   retryingQueuedMessageIdsAtom,
   threadOutboxShellStatusesAtom,
   useThreadOutboxMessages,
@@ -45,6 +46,7 @@ const threadOutboxSendGateAtom = Atom.make((get): ThreadOutboxSendGate => {
     ),
     shellStatuses: get(threadOutboxShellStatusesAtom),
     retryingMessageIds: get(retryingQueuedMessageIdsAtom),
+    heldMessageIds: get(editingQueuedMessageIdsAtom),
   };
 }).pipe(Atom.withLabel("mobile:pending-new-tasks:send-gate"));
 
@@ -55,8 +57,9 @@ export function usePendingNewTasks(): ReadonlyArray<PendingNewTask> {
   const hiddenKeys = useAtomValue(environmentThreadShells.hiddenThreadKeysAtom);
   const sendGate = useAtomValue(threadOutboxSendGateAtom);
   // A delivered creation can stay queued after its thread is live and hidden.
-  const queuedMessages = flattenQueuedThreadMessages(queuedMessagesByThreadKey).filter(
-    (message) => !hiddenKeys.has(threadKey(message)),
+  const queuedMessages = visibleThreadRefs(
+    flattenQueuedThreadMessages(queuedMessagesByThreadKey),
+    hiddenKeys,
   );
   return buildPendingNewTasks(
     {
@@ -72,6 +75,7 @@ export function usePendingNewTasks(): ReadonlyArray<PendingNewTask> {
 export function useLaunchingThreads(
   threads: ReadonlyArray<EnvironmentThreadShell>,
 ): ReadonlyArray<EnvironmentThreadShell> {
+  const resolve = useMessages();
   const queuedMessagesByThreadKey = useThreadOutboxMessages();
   const outcomes = useAtomValue(pendingThreadCreationOutcomesAtom);
   const hiddenThreadKeys = useAtomValue(environmentThreadShells.hiddenThreadKeysAtom);
@@ -85,6 +89,6 @@ export function useLaunchingThreads(
         outcome.kind === "delivered" ? [outcome.message] : [],
       ),
     ];
-    return withLaunchingThreads({ threads, launches, hiddenThreadKeys });
-  }, [threads, queuedMessagesByThreadKey, outcomes, hiddenThreadKeys, sendGate]);
+    return withLaunchingThreads({ threads, launches, hiddenThreadKeys }, resolve);
+  }, [threads, queuedMessagesByThreadKey, outcomes, hiddenThreadKeys, sendGate, resolve]);
 }

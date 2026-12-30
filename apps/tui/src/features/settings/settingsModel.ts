@@ -1,21 +1,23 @@
+import { ThreadEnvMode } from "@t3tools/contracts/environment";
 import {
-  BranchNamingMode,
   defaultInstanceIdForDriver,
   ProviderDriverKind,
   ProviderInstanceId,
-  ResponseStreamingMode,
-  RuntimeMode,
-  ThreadEnvMode,
   type ProviderInstanceConfig,
   type ProviderInstanceEnvironmentVariable,
   type ProviderInstanceMutation,
+} from "@t3tools/contracts/providerInstance";
+import { RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import {
+  BranchNamingMode,
+  ResponseStreamingMode,
   type ProviderSettingsFormAnnotation,
   type ProviderSettingsFormControl,
   type ProviderSettingsFormOption,
-  type ServerProvider,
   type ServerSettings,
   type ServerSettingsPatch,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 import { providerClients } from "@t3tools/client-runtime/provider-clients";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

@@ -7,7 +7,7 @@ import * as NodeURL from "node:url";
 import {
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   type UploadChatImageAttachment,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/chatAttachment";
 import * as Hex from "effect/encoding/Hex";
 
 const mimeByExtension: Readonly<Record<string, UploadChatImageAttachment["mimeType"]>> = {

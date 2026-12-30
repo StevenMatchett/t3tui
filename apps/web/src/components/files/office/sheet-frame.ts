@@ -17,8 +17,8 @@ const maxSplit = 8;
 const seamOverlap = 8;
 
 /**
- * How far before a frame its cells are drawn from, in CSS pixels. The engine draws only the cells from a viewport's
- * first track on, so the text of a cell before it, overflowing or merged into the frame, would vanish with that cell.
+ * How far before a frame its cells are drawn from, in CSS pixels. Overflowing text and a merged range's
+ * conditional formatting disappear when the cell they come from leaves the engine's viewport.
  */
 const reach = { x: 1024, y: 512 };
 
@@ -106,21 +106,6 @@ function reaching(
     viewport,
     behind,
     panes,
-  };
-}
-
-/** The engine's screen gridlines: one-pixel solid lines in its gridline grey, unlike any border it draws. */
-const gridline = (command: DisplayList["commands"][number]) =>
-  command.op === "line" && command.color === "#d4d4d4" && command.width === 1 && !command.style;
-
-/** A frame without the gridlines the engine draws on every sheet, for a sheet whose view hides them. */
-export function withoutGridlines(frame: Frame): Frame {
-  return {
-    ...frame,
-    tiles: frame.tiles.map((tile) => ({
-      ...tile,
-      list: { ...tile.list, commands: tile.list.commands.filter((command) => !gridline(command)) },
-    })),
   };
 }
 

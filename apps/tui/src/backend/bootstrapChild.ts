@@ -4,7 +4,7 @@
 import {
   DesktopBackendBootstrap as DesktopBackendBootstrapSchema,
   type DesktopBackendBootstrap,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopBootstrap";
 import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";
 import * as Schema from "effect/Schema";

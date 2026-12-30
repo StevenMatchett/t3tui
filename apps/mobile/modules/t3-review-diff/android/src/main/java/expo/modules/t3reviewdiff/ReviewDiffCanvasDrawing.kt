@@ -1,6 +1,7 @@
 package expo.modules.t3reviewdiff
 
 import android.content.Context
+import android.content.res.AssetManager
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -10,6 +11,7 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.TextPaint
+import com.facebook.react.common.assets.ReactFontManager
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -31,16 +33,23 @@ internal class ReviewDiffCanvasDrawing(context: Context) {
     clearShadowLayer()
   }
 
-  private val italicCodeTypeface by lazy {
-    Typeface.create(ReviewDiffTypefaces.regular, Typeface.ITALIC)
-  }
-  private val boldItalicCodeTypeface by lazy {
-    Typeface.create(ReviewDiffTypefaces.bold, Typeface.ITALIC)
-  }
+  private val assets = context.assets
+  private var typefaces = ReviewDiffTypefaces(assets, "monospace", "sans-serif", "sans-serif")
 
   init {
-    textPaint.typeface = ReviewDiffTypefaces.regular
-    uiPaint.typeface = Typeface.DEFAULT_BOLD
+    textPaint.typeface = typefaces.regular
+    uiPaint.typeface = typefaces.uiBold
+  }
+
+  fun applyFonts(style: DiffStyle) {
+    if (typefaces.matches(style)) return
+    typefaces = ReviewDiffTypefaces(
+      assets,
+      style.codeFontFamily,
+      style.uiFontFamily,
+      style.uiBoldFontFamily,
+    )
+    textPaint.typeface = typefaces.regular
   }
 
   fun fileHeaderChevronRect(top: Int, bottom: Int, style: DiffStyle): RectF {
@@ -162,23 +171,24 @@ internal class ReviewDiffCanvasDrawing(context: Context) {
   }
 
   fun configureUiPaint(paint: Paint, color: Int, size: Float, weight: String) {
-    paint.typeface = if (isBoldFontWeight(weight)) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+    paint.typeface = if (isBoldFontWeight(weight)) typefaces.uiBold else typefaces.ui
     configureTextPaint(paint, color, size)
   }
 
   fun configureMonospacePaint(color: Int, size: Float, weight: String) {
-    textPaint.typeface = ReviewDiffTypefaces.forWeight(weight)
+    textPaint.typeface = typefaces.forWeight(weight)
     configureTextPaint(textPaint, color, size)
   }
 
   fun configureCodePaint(color: Int, fontStyle: Int, style: DiffStyle) {
     val tokenBold = fontStyle and 2 != 0
     val italic = fontStyle and 1 != 0
+    applyFonts(style)
     textPaint.typeface = when {
-      tokenBold && italic -> boldItalicCodeTypeface
-      tokenBold -> ReviewDiffTypefaces.bold
-      italic -> italicCodeTypeface
-      else -> ReviewDiffTypefaces.forWeight(style.codeFontWeight)
+      tokenBold && italic -> typefaces.boldItalic
+      tokenBold -> typefaces.bold
+      italic -> typefaces.italic
+      else -> typefaces.forWeight(style.codeFontWeight)
     }
     configureTextPaint(textPaint, color, style.codeFontSizePx)
     textPaint.isUnderlineText = fontStyle and 4 != 0
@@ -193,8 +203,8 @@ internal class ReviewDiffCanvasDrawing(context: Context) {
     width: Int,
     isCancelled: () -> Boolean = { false }
   ): (List<DiffRow>) -> CodeLayoutCache {
-    configureCodePaint(theme.text, 0, style)
-    val paint = TextPaint(textPaint)
+    val stylePaints = codePaints(style)
+    val paint = stylePaints[0]
     val colors = theme
     val cache = codeLayouts.copyForPreparation()
     val availableWidth = (
@@ -202,7 +212,9 @@ internal class ReviewDiffCanvasDrawing(context: Context) {
         style.codePaddingPx * 2f
       ).toInt()
     return { rows ->
-      cache.apply { layout(rows, tokens, paint, style, colors, availableWidth, isCancelled) }
+      cache.apply {
+        layout(rows, tokens, paint, style, colors, availableWidth, stylePaints, isCancelled)
+      }
     }
   }
 
@@ -212,13 +224,28 @@ internal class ReviewDiffCanvasDrawing(context: Context) {
     style: DiffStyle,
     width: Int
   ): CodeWrapLayout {
-    configureCodePaint(theme.text, 0, style)
+    val stylePaints = codePaints(style)
     val availableWidth = width - style.changeBarWidthPx - style.gutterWidthPx -
       style.codePaddingPx * 2f
-    return codeLayouts.layout(rows, tokens, textPaint, style, theme, availableWidth.toInt())
+    return codeLayouts.layout(
+      rows,
+      tokens,
+      stylePaints[0],
+      style,
+      theme,
+      availableWidth.toInt(),
+      stylePaints
+    )
+  }
+
+  /** The paints drawCode uses, indexed by a token's bold and italic bits. */
+  private fun codePaints(style: DiffStyle): List<Paint> = List(4) {
+    configureCodePaint(theme.text, it, style)
+    TextPaint(textPaint)
   }
 
   private data class WidthEntry(val row: DiffRow, val tokens: List<DiffToken>?, val width: Float)
+
   private var widthEntries = emptyMap<String, WidthEntry>()
   private var widthRows: List<DiffRow>? = null
   private var widthTokens: Map<String, List<DiffToken>>? = null
@@ -234,6 +261,7 @@ internal class ReviewDiffCanvasDrawing(context: Context) {
     style: DiffStyle
   ): Boolean {
     if (widthStyle != style) return true
+
     fun changed(id: String): Boolean {
       val before = previous[id]
       val after = next[id]
@@ -277,11 +305,7 @@ internal class ReviewDiffCanvasDrawing(context: Context) {
         widthEntries = emptyMap()
         configureCodePaint(theme.text, 0, style)
         asciiCharacterWidth = textPaint.measureText("M")
-        // Some system font weights resolve to proportional fallbacks even for "monospace".
-        val glyphs = CharArray(95) { (' '.code + it).toChar() }.concatToString()
-        val advances = FloatArray(glyphs.length)
-        textPaint.getTextWidths(glyphs, advances)
-        asciiFixedPitch = advances.all { it == asciiCharacterWidth }
+        asciiFixedPitch = textPaint.hasFixedPitchAscii()
       }
       val next = HashMap<String, WidthEntry>()
       var widest = 0f
@@ -597,10 +621,27 @@ internal class ReviewDiffCanvasDrawing(context: Context) {
     Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 }
 
-private object ReviewDiffTypefaces {
-  val regular: Typeface = Typeface.create("monospace", Typeface.NORMAL)
-  private val medium: Typeface = Typeface.create("monospace-medium", Typeface.NORMAL)
-  val bold: Typeface = Typeface.create("monospace", Typeface.BOLD)
+/** Family names come from React Native; `monospace` and `sans-serif` select the platform fonts. */
+private class ReviewDiffTypefaces(
+  assets: AssetManager,
+  private val codeFamily: String,
+  private val uiFamily: String,
+  private val uiBoldFamily: String
+) {
+  private val fonts = ReactFontManager.getInstance()
+  val regular: Typeface = fonts.getTypeface(codeFamily, Typeface.NORMAL, assets)
+  private val medium: Typeface =
+    if (codeFamily == "monospace") Typeface.create("monospace-medium", Typeface.NORMAL) else regular
+  val bold: Typeface = fonts.getTypeface(codeFamily, Typeface.BOLD, assets)
+  val italic: Typeface = fonts.getTypeface(codeFamily, Typeface.ITALIC, assets)
+  val boldItalic: Typeface = fonts.getTypeface(codeFamily, Typeface.BOLD_ITALIC, assets)
+  val ui: Typeface = fonts.getTypeface(uiFamily, Typeface.NORMAL, assets)
+  val uiBold: Typeface = fonts.getTypeface(uiBoldFamily, Typeface.BOLD, assets)
+
+  fun matches(style: DiffStyle): Boolean =
+    style.codeFontFamily == codeFamily &&
+      style.uiFontFamily == uiFamily &&
+      style.uiBoldFontFamily == uiBoldFamily
 
   fun forWeight(weight: String): Typeface = when (weight.lowercase()) {
     "medium", "semibold", "semi-bold" -> medium

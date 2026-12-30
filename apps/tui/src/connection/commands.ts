@@ -1,15 +1,11 @@
-import {
-  CommandId,
-  MessageId,
-  PlanId,
-  ThreadId,
-  RuntimeMode,
-  ProviderInteractionMode,
-  ModelSelection,
-  ChatAttachment,
-  UploadChatAttachment,
-} from "@t3tools/contracts";
+import { CommandId, MessageId, PlanId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ChatAttachment, UploadChatAttachment } from "@t3tools/contracts/chatAttachment";
+import { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
+import { RuntimeMode, ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
 import * as Commands from "@t3tools/client-runtime/operations";
+import { request } from "@t3tools/client-runtime/rpc";
+import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
@@ -32,10 +28,23 @@ export const PromptCommand = Schema.Struct({
   /** Lets the server name a fresh thread, such as a side chat, after its first message. */
   titleSeed: Schema.optionalKey(Schema.String),
 });
+/** Creates a thread before its first message, which upstream clients no longer do. */
+export interface CreateThreadInput {
+  readonly commandId?: CommandId;
+  readonly createdAt?: string;
+  readonly threadId: ThreadId;
+  readonly projectId: ProjectId;
+  readonly title: string;
+  readonly modelSelection: ModelSelection;
+  readonly runtimeMode: RuntimeMode;
+  readonly interactionMode: ProviderInteractionMode;
+  readonly branch: string | null;
+  readonly worktreePath: string | null;
+}
 type Intent<K extends string, V> = V & { readonly type: K };
 export type TuiCommand =
   | typeof PromptCommand.Type
-  | Intent<"thread.create", Commands.CreateThreadInput>
+  | Intent<"thread.create", CreateThreadInput>
   | Intent<"project.create", Commands.CreateProjectInput>
   | Intent<"project.update", Commands.UpdateProjectInput>
   | Intent<"project.delete", Commands.DeleteProjectInput>
@@ -66,12 +75,30 @@ export type TuiCommand =
       Commands.RevertThreadCheckpointInput
     >;
 
+const createThread = Effect.fn("tui.createThread")(function* (input: CreateThreadInput) {
+  const random = yield* SecureRandom.SecureRandom;
+  return yield* request(ORCHESTRATION_V2_WS_METHODS.dispatchCommand, {
+    type: "thread.create",
+    commandId: input.commandId ?? CommandId.make(yield* random.uuidV4()),
+    createdBy: "user",
+    creationSource: "web",
+    threadId: input.threadId,
+    projectId: input.projectId,
+    title: input.title,
+    modelSelection: input.modelSelection,
+    runtimeMode: input.runtimeMode,
+    interactionMode: input.interactionMode,
+    branch: input.branch,
+    worktreePath: input.worktreePath,
+  });
+});
+
 export const executeTuiCommand = Effect.fn("tui.executeCommand")(function* (command: TuiCommand) {
   switch (command.type) {
     case "thread.turn.start":
       return yield* Commands.startThreadTurn(command);
     case "thread.create":
-      return yield* Commands.createThread(command);
+      return yield* createThread(command);
     case "project.create":
       return yield* Commands.createProject(command);
     case "project.update":

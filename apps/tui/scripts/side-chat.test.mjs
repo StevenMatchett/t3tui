@@ -4,14 +4,10 @@ import { it } from "@effect/vitest";
 import { Effect, Option, Stream } from "effect";
 import { AtomRegistry } from "effect/reactivity";
 import { createElement } from "react";
-import {
-  CommandId,
-  ORCHESTRATION_V2_WS_METHODS,
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-  WS_METHODS,
-} from "@t3tools/contracts";
+import { CommandId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { AppShell } from "../dist/renderer/AppShell.js";
 import { createTuiTestDriver } from "../dist/testing/driver.js";
 import { createTuiClient } from "../dist/connection/clientRuntime.js";
@@ -93,6 +89,9 @@ it.live("opens the side chat /btw starts, goes back with Esc or U, and returns f
     yield* press("RETURN");
     yield* press("RETURN");
     NodeAssert.match(header(), /Main thread/);
+    // A side chat needs its parent's details, which load after the thread opens.
+    while (Option.isNone(registry.get(client.thread(threadId)).data))
+      yield* Effect.promise(() => driver.flush());
 
     yield* press("i");
     yield* Effect.promise(() => driver.input.typeText("/btw hello"));
@@ -100,9 +99,12 @@ it.live("opens the side chat /btw starts, goes back with Esc or U, and returns f
     yield* shellHas((thread) => thread.lineage?.sideChat === true);
     // Opening waits for the shell's thread list, and Parent for the side chat's details. The
     // server may rename the side chat after its question, so only leaving the parent counts.
-    while (/Main thread/.test(header()) || !/U Parent/.test(driver.captureFrame()))
+    while (
+      /Main thread/.test(header()) ||
+      !/U Parent/.test(driver.captureFrame()) ||
+      !/hello/.test(driver.captureFrame())
+    )
       yield* Effect.promise(() => driver.flush());
-    NodeAssert.match(driver.captureFrame(), /hello/);
 
     // Esc leaves a side chat for its thread, not the sidebar.
     yield* press("ESCAPE");

@@ -99,7 +99,7 @@ jobs:
 
       - uses: pnpm/action-setup@v4
 
-      # The TUI renderer needs Node 26.4+ with FFI; the repository root pins Node 24.
+      # The TUI renderer needs Node 26.4+ with FFI.
       - uses: actions/setup-node@v5
         with:
           node-version: 26
@@ -145,7 +145,7 @@ jobs:
         if: env.ENABLED == 'true'
         uses: pnpm/action-setup@v4
 
-      # The TUI renderer needs Node 26.4+ with FFI; the repository root pins Node 24.
+      # The TUI renderer needs Node 26.4+ with FFI.
       - name: Setup Node 26
         if: env.ENABLED == 'true'
         uses: actions/setup-node@v5

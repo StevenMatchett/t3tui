@@ -7,7 +7,7 @@ import * as NodePath from "node:path";
 import * as NodeProcess from "node:process";
 import { it } from "@effect/vitest";
 import { Effect } from "effect";
-import { WS_METHODS } from "@t3tools/contracts";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 
 import { artifactChecksums, buildTuiArtifact } from "./build-artifact.mjs";
 import {
@@ -48,6 +48,7 @@ async function attachPackagedTui({ artifact, cwd, state, signal, newEnvironment 
   });
   let output = "";
   let ready = false;
+  let closing = false;
   let exited = false;
   let timer;
   try {
@@ -58,10 +59,14 @@ async function attachPackagedTui({ artifact, cwd, state, signal, newEnvironment 
       );
       child.onData((data) => {
         output += data;
-        if (!ready && output.includes("No projects in this environment.")) {
+        if (!ready && output.includes("No projects yet.")) {
           ready = true;
           if (signal) child.kill(signal);
           else child.write("\x03");
+        }
+        if (!closing && output.includes("Are you sure you want to close this TUI?")) {
+          closing = true;
+          child.write("y");
         }
       });
       child.onExit((value) => {
@@ -180,7 +185,7 @@ if (NodeProcess.platform === "win32") {
       import { getNodeAssets } from '@opentui/core/node-assets';
       import { FileFinder, closeLibrary } from '@ff-labs/fff-node';
       const require = createRequire(import.meta.url);
-      assert.equal(typeof require('msgpackr-extract').extractStrings, 'function');
+      assert.equal(typeof require('onnxruntime-node').InferenceSession.create, 'function');
       for (const asset of getNodeAssets(${JSON.stringify(built.metadata.target)})) fs.accessSync(asset.source);
       const root = process.argv[1];
       const finder = FileFinder.create({ basePath: root, frecencyDbPath: root + '/frecency', historyDbPath: root + '/history' });

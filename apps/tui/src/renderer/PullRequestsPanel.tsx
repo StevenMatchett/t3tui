@@ -1,5 +1,6 @@
 import { RegistryContext } from "@effect/atom-react";
 import { useRenderer } from "@opentui/react";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
   PullRequestActivity,
   PullRequestChecks,
@@ -9,8 +10,7 @@ import type {
   PullRequestDetail,
   PullRequestListEntry,
   PullRequestListState,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { TuiClient, TuiPullRequests } from "../connection/clientRuntime.ts";
 import {

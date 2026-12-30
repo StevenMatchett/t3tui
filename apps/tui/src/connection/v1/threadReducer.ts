@@ -13,7 +13,7 @@ import type {
   ThreadPullRequestLink,
 } from "./contracts.ts";
 import { threadPullRequestKeysEqual } from "@t3tools/client-runtime/thread-pull-requests";
-import type { MessageId, TurnId } from "@t3tools/contracts";
+import type { MessageId, TurnId } from "@t3tools/contracts/baseSchemas";
 const isImportedAgentSessionMessageId = (id: string) => id.startsWith("import:");
 import { compareDateTimeStrings } from "./dateTime.ts";
 

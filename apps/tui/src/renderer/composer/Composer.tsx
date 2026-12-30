@@ -1,6 +1,6 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import type { ScrollBoxRenderable } from "@opentui/core";
-import type { ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { getProviderOptionDescriptors } from "@t3tools/shared/model";
 import * as Option from "effect/Option";
 import stringWidth from "string-width";

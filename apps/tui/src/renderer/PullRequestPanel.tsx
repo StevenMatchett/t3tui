@@ -1,6 +1,6 @@
 import { RegistryContext } from "@effect/atom-react";
 import { useRenderer } from "@opentui/react";
-import type { GitResolvedPullRequest } from "@t3tools/contracts";
+import type { GitResolvedPullRequest } from "@t3tools/contracts/git";
 import { useContext, useEffect, useState } from "react";
 import type { TuiClient } from "../connection/clientRuntime.ts";
 import { openBrowser } from "../platform/browser.ts";

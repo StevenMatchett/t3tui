@@ -1,6 +1,7 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { useRenderer } from "@opentui/react";
-import type { GitStackedAction, ProjectId, ThreadId, VcsStatusResult } from "@t3tools/contracts";
+import type { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { GitStackedAction, VcsStatusResult } from "@t3tools/contracts/git";
 import { useCallback, useContext, useEffect, useState } from "react";
 import type { TuiClient, TuiGit } from "../connection/clientRuntime.ts";
 import {

@@ -1,5 +1,5 @@
 import { RegistryContext } from "@effect/atom-react";
-import type { ProjectEntry } from "@t3tools/contracts";
+import type { ProjectEntry } from "@t3tools/contracts/project";
 import { useContext, useEffect, useState } from "react";
 import type { TuiClient } from "../../connection/clientRuntime.ts";
 

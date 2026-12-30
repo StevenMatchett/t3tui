@@ -1,7 +1,7 @@
 import { useAtomValue, RegistryContext } from "@effect/atom-react";
 import { decodePasteBytes, type BoxRenderable } from "@opentui/core";
 import { usePaste, useTerminalDimensions } from "@opentui/react";
-import { ThreadId, type MessageId } from "@t3tools/contracts";
+import { ThreadId, type MessageId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import { useMemo, useState, useContext, useEffect, useRef } from "react";
 

@@ -1,13 +1,8 @@
 import { requestFixture } from "../testing/requestFixture.ts";
 import type { TuiActivity } from "../connection/models.ts";
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import {
-  RuntimeRequestId,
-  EventId,
-  TurnId,
-  type UploadChatImageAttachment,
-  TurnItemId,
-} from "@t3tools/contracts";
+import { RuntimeRequestId, EventId, TurnId, TurnItemId } from "@t3tools/contracts/baseSchemas";
+import type { UploadChatImageAttachment } from "@t3tools/contracts/chatAttachment";
 import * as Option from "effect/Option";
 import { act } from "react";
 import { TextAttributes, type ScrollBoxRenderable } from "@opentui/core";

@@ -1,4 +1,4 @@
-import { CommandId } from "@t3tools/contracts";
+import { CommandId } from "@t3tools/contracts/baseSchemas";
 import type { TuiThread, TuiThreadShell } from "../models.ts";
 import type { OrchestrationThread, OrchestrationThreadShell } from "./contracts.ts";
 import { derivePendingRequests } from "./pendingRequests.ts";

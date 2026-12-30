@@ -1,5 +1,6 @@
 import { describe, it, expect } from "@effect/vitest";
-import { ProviderDriverKind, TurnId } from "@t3tools/contracts";
+import { TurnId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import { AtomRegistry } from "effect/reactivity";
 import * as Option from "effect/Option";
 import { makeClientFixture } from "../../testing/clientFixture.ts";

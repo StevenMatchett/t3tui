@@ -11,15 +11,14 @@ import {
   inferProjectTitleFromPath,
 } from "@t3tools/client-runtime/state/projects";
 
+import { CommandId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { FilesystemBrowseResult } from "@t3tools/contracts/filesystem";
+import type { ProjectCloneStartInput } from "@t3tools/contracts/projectClone";
 import {
-  CommandId,
-  ProjectId,
   SourceControlProviderKind,
-  type FilesystemBrowseResult,
-  type ProjectCloneStartInput,
   type SourceControlCloneRepositoryInput,
   type SourceControlCloneRepositoryResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/sourceControl";
 import * as DateTime from "effect/DateTime";
 import * as Hex from "effect/encoding/Hex";
 import * as Option from "effect/Option";

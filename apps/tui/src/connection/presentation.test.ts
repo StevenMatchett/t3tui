@@ -1,19 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  MessageId,
-  PlanId,
-  RunId,
-  TurnItemId,
-  type OrchestrationV2Run,
-  type OrchestrationV2TurnItem,
-} from "@t3tools/contracts";
-import {
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2ThreadShell,
-} from "@t3tools/contracts";
+import { MessageId, PlanId, RunId, TurnItemId } from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2Run,
+  OrchestrationV2TurnItem,
+} from "@t3tools/contracts/orchestrationV2";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2ThreadProjection,
+  OrchestrationV2ThreadShell,
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import { presentThread, presentShell } from "./presentation.ts";
 
@@ -258,6 +254,42 @@ describe("native orchestration presentation", () => {
     ]);
   });
 
+  it("shows an answer in its question row, and as a message only when it started a later run", () => {
+    const question = {
+      ...tool,
+      id: TurnItemId.make("question-item"),
+      type: "user_input_request",
+      requestId: "request-1",
+      questions: [{ id: "scope", header: "Scope", question: "Choose scope", options: [] }],
+      questionAnswer: {
+        requestId: "request-1",
+        questionTextById: { scope: "Choose scope" },
+        answers: { scope: "Small" },
+        attachmentsByQuestionId: {},
+      },
+    } as unknown as OrchestrationV2TurnItem;
+    const answer = (runId: string) =>
+      ({
+        ...message,
+        id: TurnItemId.make("answer-item"),
+        runId: RunId.make(runId),
+        type: "user_message",
+        messageId: MessageId.make("async-answer:request-1"),
+        text: "Choose scope\nSmall",
+        attachments: [],
+      }) as unknown as OrchestrationV2TurnItem;
+    const present = (runId: string) =>
+      presentThread({
+        ...v2Projection,
+        turnItems: [question, answer(runId)],
+        visibleTurnItems: [row(question), row(answer(runId), 1)],
+      });
+    expect(present(run.id).messages).toEqual([]);
+    expect(present(run.id).activities.map((activity) => activity.summary)).toEqual([
+      "Choose scope · Small",
+    ]);
+    expect(present("run-2").messages.map((entry) => entry.id)).toEqual(["async-answer:request-1"]);
+  });
   it("uses native shell request state and timestamps", () => {
     const shell = {
       ...v2ThreadShell,

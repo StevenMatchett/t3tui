@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import type { TextareaRenderable } from "@opentui/core";
-import { MessageId, TurnId } from "@t3tools/contracts";
+import { MessageId, TurnId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import { act } from "react";
 import { makeClientFixture } from "../testing/clientFixture.ts";

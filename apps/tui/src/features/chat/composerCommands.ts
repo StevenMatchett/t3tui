@@ -1,4 +1,4 @@
-import type { ServerProvider } from "@t3tools/contracts";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { planModeProblem } from "./composerModes.ts";
 
 export type ComposerCommand = { readonly name: string; readonly detail: string } & (

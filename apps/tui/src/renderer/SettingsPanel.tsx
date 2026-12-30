@@ -4,11 +4,11 @@ import { usePaste, useRenderer } from "@opentui/react";
 import {
   ProviderDriverKind,
   ProviderInstanceId,
-  type ProviderAuthState,
   type ProviderInstanceConfig,
-  type ServerProvider,
-  type ServerSettings,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
+import type { ProviderAuthState } from "@t3tools/contracts/providerSetup";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { ServerSettings } from "@t3tools/contracts/settings";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Option from "effect/Option";
 import { useContext, useEffect, useState } from "react";

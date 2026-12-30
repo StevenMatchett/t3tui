@@ -1,4 +1,4 @@
-import type { MessageId, ThreadId } from "@t3tools/contracts";
+import type { MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useCallback, useContext, useEffect, useMemo } from "react";
 import { RegistryContext } from "@effect/atom-react";
 import type { TuiClient } from "../../connection/clientRuntime.ts";

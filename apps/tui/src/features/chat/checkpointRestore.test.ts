@@ -1,6 +1,6 @@
 import type { TuiThread } from "../../connection/models.ts";
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import { CommandId, CheckpointRef, MessageId, TurnId } from "@t3tools/contracts";
+import { CommandId, CheckpointRef, MessageId, TurnId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import { Atom, AtomRegistry } from "effect/reactivity";
 import { makeClientFixture } from "../../testing/clientFixture.ts";

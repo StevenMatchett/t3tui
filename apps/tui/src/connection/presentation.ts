@@ -1,18 +1,24 @@
-import {
-  EventId,
-  TurnId,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2ThreadShell,
-  type OrchestrationV2TurnItem,
-  type OrchestrationV2RunStatus,
-} from "@t3tools/contracts";
+import { EventId, TurnId } from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2ThreadProjection,
+  OrchestrationV2ThreadShell,
+  OrchestrationV2TurnItem,
+  OrchestrationV2RunStatus,
+} from "@t3tools/contracts/orchestrationV2";
 import { projectedSubagentsToRuntime } from "@t3tools/client-runtime/state/subagentRuntime";
 import { deriveContextUsage } from "../features/chat/contextUsage.ts";
 import { secretRequestDisplay } from "@t3tools/client-runtime/secret-request";
 import { derivePendingThreadRequests } from "@t3tools/client-runtime/state/thread-requests";
 import { deriveThreadCheckpointSummaries } from "@t3tools/client-runtime/state/thread-checkpoints";
 import type { EnvironmentShellState } from "@t3tools/client-runtime/state/shell";
-import type { EnvironmentThreadState as NativeThreadState } from "@t3tools/client-runtime/state/threads";
+import {
+  threadErrorText,
+  type EnvironmentThreadState as NativeThreadState,
+} from "@t3tools/client-runtime/state/threads";
+import {
+  getQuestionAnswerHistory,
+  getQuestionTextPreview,
+} from "@t3tools/client-runtime/work-log/user-input";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import type {
@@ -123,6 +129,14 @@ function secretRequestSummary(
   const display = secretRequestDisplay(item, visibility);
   return display.kind === "pending" ? item.label : `${item.label} · ${display.label}`;
 }
+function questionSummary(item: Extract<OrchestrationV2TurnItem, { type: "user_input_request" }>) {
+  if (!item.questionAnswer) return undefined;
+  const { preview } = getQuestionAnswerHistory(item.questionAnswer, item.questions);
+  const question =
+    getQuestionTextPreview(item.questionAnswer) ||
+    item.questions.map((entry) => entry.question).join(" · ");
+  return [question, preview].filter(Boolean).join(" · ") || undefined;
+}
 function presentActivity(
   item: OrchestrationV2TurnItem,
   agentId: string | undefined,
@@ -156,7 +170,8 @@ function presentActivity(
   const summary =
     item.type === "secret_request"
       ? secretRequestSummary(item, visibility)
-      : (item.title ??
+      : ((item.type === "user_input_request" ? questionSummary(item) : undefined) ??
+        item.title ??
         (item.type === "command_execution"
           ? item.input
           : item.type === "error"
@@ -222,8 +237,20 @@ export function presentThread(projection: OrchestrationV2ThreadProjection): TuiT
   if (cached) return cached;
   const source = projection.thread;
   const visible = projection.visibleTurnItems.map((row) => row.item);
+  // The server also records a question's answer as a user message. Its question row shows it, so
+  // only an answer that started a later run stays a message, as in the GUI.
+  const foldedAnswerRuns = new Map<string, OrchestrationV2TurnItem["runId"]>(
+    visible.flatMap((item) =>
+      item.type === "user_input_request" && item.questionAnswer
+        ? [[`async-answer:${item.questionAnswer.requestId}`, item.runId] as const]
+        : [],
+    ),
+  );
   const messages = visible.flatMap((item) =>
-    item.type === "user_message" || item.type === "assistant_message" ? [presentMessage(item)] : [],
+    item.type === "assistant_message" ||
+    (item.type === "user_message" && foldedAnswerRuns.get(item.messageId) !== item.runId)
+      ? [presentMessage(item)]
+      : [],
   );
   const nodes = new Map(projection.nodes.map((node) => [node.id, node]));
   const agents = new Set(projection.subagents.map((agent) => agent.id));
@@ -334,6 +361,7 @@ export function presentThread(projection: OrchestrationV2ThreadProjection): TuiT
 export function presentShellState(state: EnvironmentShellState): TuiShellState {
   return {
     ...state,
+    error: Option.map(state.error, (error) => error.message),
     snapshot: Option.map(state.snapshot, (snapshot) => ({
       ...snapshot,
       threads: snapshot.threads.map(presentShell),
@@ -345,5 +373,9 @@ export function presentShellState(state: EnvironmentShellState): TuiShellState {
   };
 }
 export function presentThreadState(state: NativeThreadState): TuiThreadState {
-  return { ...state, data: Option.map(state.data, presentThread) };
+  return {
+    ...state,
+    error: Option.map(state.error, (error) => threadErrorText(error)),
+    data: Option.map(state.data, presentThread),
+  };
 }

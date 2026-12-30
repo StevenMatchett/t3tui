@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { TurnId } from "@t3tools/contracts";
+import { TurnId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import { AtomRegistry } from "effect/reactivity";
 import { makeClientFixture } from "../../testing/clientFixture.ts";

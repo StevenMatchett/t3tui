@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { act } from "react";
 
 import { makeClientFixture } from "../testing/clientFixture.ts";
@@ -68,7 +68,7 @@ describe("settings", () => {
 
   it("edits a driver config field and re-checks the provider", async () => {
     const { driver, fixture } = await setup();
-    await open(driver, "Providers", "Fixture Codex", "Binary path");
+    await open(driver, "Providers", "Fixture Codex", "Command");
     // The field starts on the current value, the schema default "codex".
     for (const _ of "codex") await driver.input.pressKey("BACKSPACE");
     await driver.input.typeText("/opt/codex/bin/codex");

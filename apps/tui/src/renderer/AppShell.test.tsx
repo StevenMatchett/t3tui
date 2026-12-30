@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "@effect/vitest";
 import { CliRenderEvents, type Selection } from "@opentui/core";
 import { MouseButtons } from "@opentui/core/testing";
 import { EMPTY_TERMINAL_BUFFER_STATE } from "@t3tools/client-runtime/state/terminal";
-import { CheckpointRef, ThreadId, TurnId } from "@t3tools/contracts";
+import { CheckpointRef, ThreadId, TurnId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import { AsyncResult } from "effect/reactivity";
 import { act } from "react";

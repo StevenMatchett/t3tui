@@ -1,7 +1,8 @@
 // Opt-in design feedback loop. Run through scripts/design-frames.mjs, never as part of the suite.
-import { PlanId, TurnItemId } from "@t3tools/contracts";
+import { PlanId, TurnItemId } from "@t3tools/contracts/baseSchemas";
 import { it } from "@effect/vitest";
 import { EMPTY_ENVIRONMENT_THREAD_STATE } from "@t3tools/client-runtime/state/threads";
+import { presentThreadState } from "../src/connection/presentation.ts";
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
@@ -278,7 +279,7 @@ const screens: Record<string, (harness: Harness) => Promise<void>> = {
     const { driver, fixture } = harness;
     await act(async () =>
       driver.registry.set(fixture.states[0]!, {
-        ...EMPTY_ENVIRONMENT_THREAD_STATE,
+        ...presentThreadState(EMPTY_ENVIRONMENT_THREAD_STATE),
         data: Option.none(),
       }),
     );

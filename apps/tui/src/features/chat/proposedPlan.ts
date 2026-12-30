@@ -1,4 +1,4 @@
-import { CommandId, MessageId, ThreadId } from "@t3tools/contracts";
+import { CommandId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as DateTime from "effect/DateTime";
 import * as Hex from "effect/encoding/Hex";
 import type { TuiCommand } from "../../connection/commands.ts";

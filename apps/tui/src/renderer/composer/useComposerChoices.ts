@@ -1,6 +1,8 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
-import type { ModelSelection, ServerProvider, ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import {
   getProviderOptionCurrentLabel,
   type getProviderOptionDescriptors,

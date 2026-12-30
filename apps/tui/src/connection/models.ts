@@ -1,23 +1,26 @@
 import type {
-  OrchestrationV2AppThreadLineage,
-  OrchestrationV2CreationSource,
-  ChatAttachment,
-  ModelSelection,
-  RuntimeMode,
-  ProviderInteractionMode,
   ThreadId,
   ProjectId,
   TurnId,
   MessageId,
   EventId,
   CheckpointRef,
-  ProviderInstanceId,
+} from "@t3tools/contracts/baseSchemas";
+import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import type { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
+import type {
+  OrchestrationV2AppThreadLineage,
+  OrchestrationV2CreationSource,
+  OrchestrationV2ThreadShell,
+} from "@t3tools/contracts/orchestrationV2";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { RuntimeMode, ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
+import type {
   ThreadLinkedPullRequest,
   ThreadPullRequestLink,
-  OrchestrationProjectShell,
-  OrchestrationMessageContext,
-  OrchestrationV2ThreadShell,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadPullRequest";
 import type { ThreadHistoryMeta } from "@t3tools/client-runtime/state/threads";
 import type { PendingThreadRequests } from "@t3tools/client-runtime/state/thread-requests";
 import type * as Option from "effect/Option";
@@ -132,14 +135,14 @@ export interface TuiContextUsage {
 }
 /** The latest plan the agent proposed in plan mode. */
 export interface TuiProposedPlan {
-  readonly id: import("@t3tools/contracts").PlanId;
+  readonly id: import("@t3tools/contracts/baseSchemas").PlanId;
   readonly markdown: string;
   readonly status: "draft" | "active" | "completed" | "superseded";
 }
 /** A secret the agent is waiting on, answerable from this thread. */
 export interface TuiSecretRequest {
-  readonly id: import("@t3tools/contracts").TurnItemId;
-  readonly threadId: import("@t3tools/contracts").ThreadId;
+  readonly id: import("@t3tools/contracts/baseSchemas").TurnItemId;
+  readonly threadId: import("@t3tools/contracts/baseSchemas").ThreadId;
   readonly label: string;
   readonly reason: string;
   readonly placeholder?: string | undefined;
@@ -147,7 +150,7 @@ export interface TuiSecretRequest {
   readonly delivery?: "file" | undefined;
   /** Several named values; the TUI only answers single-value requests. */
   readonly fields?:
-    | readonly import("@t3tools/contracts").OrchestrationV2SecretRequestField[]
+    | readonly import("@t3tools/contracts/orchestrationV2").OrchestrationV2SecretRequestField[]
     | undefined;
 }
 export interface TuiThread extends ThreadMetadata {
@@ -161,7 +164,10 @@ export interface TuiThread extends ThreadMetadata {
   readonly proposedPlan?: TuiProposedPlan | null;
   readonly contextUsage?: TuiContextUsage | null;
   readonly rollbackFailure?:
-    | { readonly requestId: import("@t3tools/contracts").CommandId; readonly message: string }
+    | {
+        readonly requestId: import("@t3tools/contracts/baseSchemas").CommandId;
+        readonly message: string;
+      }
     | null
     | undefined;
   readonly agents: readonly TuiAgent[];

@@ -6,7 +6,7 @@ import {
   type CreateThreadCommand,
   type NewThreadInput,
 } from "./newThread.ts";
-import type { VcsCreateWorktreeInput } from "@t3tools/contracts";
+import type { VcsCreateWorktreeInput } from "@t3tools/contracts/git";
 
 function input(
   fixture: ReturnType<typeof makeClientFixture>,

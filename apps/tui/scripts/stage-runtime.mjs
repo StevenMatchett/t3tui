@@ -14,6 +14,19 @@ export function matchesRuntimeTarget(manifest, target) {
   );
 }
 
+// onnxruntime-node ships every platform's binaries in one package, and on macOS its library twice.
+// Upstream's desktop build keeps the same files (pruneOnnxBindings).
+function isForeignBinding(name, relative, target) {
+  if (name !== "onnxruntime-node") return false;
+  const [bin, , platform, arch, file] = relative.split(NodePath.sep);
+  return (
+    bin === "bin" &&
+    ((platform !== undefined && platform !== target.platform) ||
+      (arch !== undefined && arch !== target.arch) ||
+      /^libonnxruntime\.1\.\d+\.\d+\.dylib$/.test(file ?? ""))
+  );
+}
+
 export async function resolvePackageDirectory(name, fromDirectory, stopDirectory) {
   if (!/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/i.test(name))
     throw new Error("Invalid runtime package name");
@@ -87,6 +100,7 @@ export async function stageRuntimePackages({ roots, destination, target }) {
       dereference: true,
       filter: async (file) => {
         const relative = NodePath.relative(source, file);
+        if (isForeignBinding(name, relative, target)) return false;
         if (relative.split(NodePath.sep).some((part) => part === "node_modules" || part === ".git"))
           return false;
         if (
@@ -106,6 +120,14 @@ export async function stageRuntimePackages({ roots, destination, target }) {
         return true;
       },
     });
+    // Its postinstall downloads CUDA libraries on Linux, and offline it fails the whole npx install.
+    if (name === "onnxruntime-node") {
+      const { scripts: _scripts, ...rest } = manifest;
+      await NodeFSP.writeFile(
+        NodePath.join(packageDestination, "package.json"),
+        `${JSON.stringify(rest, null, 2)}\n`,
+      );
+    }
     const dependencies = {
       ...manifest.dependencies,
       ...manifest.peerDependencies,

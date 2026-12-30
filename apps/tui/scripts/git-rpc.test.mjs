@@ -5,7 +5,8 @@ import * as NodePath from "node:path";
 import { it } from "@effect/vitest";
 import { Effect, Stream } from "effect";
 import { AtomRegistry } from "effect/reactivity";
-import { CommandId, ThreadId, ProjectId, TurnItemId, WS_METHODS } from "@t3tools/contracts";
+import { CommandId, ThreadId, ProjectId, TurnItemId } from "@t3tools/contracts/baseSchemas";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { createTuiClient } from "../dist/connection/clientRuntime.js";
 import {
   makeTerminalEnvironmentFixture,

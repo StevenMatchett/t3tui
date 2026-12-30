@@ -5,7 +5,7 @@ import {
   requiresDefaultBranchConfirmation,
   resolveDefaultBranchActionDialogCopy,
 } from "@t3tools/client-runtime/state/vcs";
-import type { GitStackedAction, VcsStatusResult } from "@t3tools/contracts";
+import type { GitStackedAction, VcsStatusResult } from "@t3tools/contracts/git";
 
 export type GitMenuAction =
   | { readonly kind: "stacked"; readonly action: GitStackedAction; readonly commits: boolean }

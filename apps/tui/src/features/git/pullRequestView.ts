@@ -2,7 +2,7 @@ import type {
   PullRequestAction,
   PullRequestDetail,
   PullRequestListEntry,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 
 const CHECKS = {
   passing: "checks pass",

@@ -1,7 +1,7 @@
 import { useRenderer } from "@opentui/react";
 import { useMemo, useRef } from "react";
 import type { AtomRegistry } from "effect/reactivity";
-import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts";
+import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
 import { canSnooze } from "@t3tools/client-runtime/state/thread-settled";
 import { planPinnedReorder } from "@t3tools/client-runtime/state/thread-sort";
 import type { TuiThreadShell } from "../connection/models.ts";

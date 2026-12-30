@@ -1,6 +1,7 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { useRenderer } from "@opentui/react";
-import { DEFAULT_TERMINAL_ID, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_TERMINAL_ID } from "@t3tools/contracts/terminal";
 import {
   EMPTY_TERMINAL_BUFFER_STATE,
   type TerminalBufferState,

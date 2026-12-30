@@ -10,6 +10,7 @@ const keyboardEvent = (
   metaKey: false,
   ctrlKey: false,
   shiftKey: false,
+  altKey: false,
   isComposing: false,
   ...overrides,
 });
@@ -23,9 +24,9 @@ describe("resolveAnnotationSubmission", () => {
       resolveAnnotationSubmission(keyboardEvent({ isTrusted: false, metaKey: true }), true),
     ).toBeNull();
   });
-  it("leaves Shift+Enter and composition events available for editing", () => {
-    expect(resolveAnnotationSubmission(keyboardEvent({ shiftKey: true }), true)).toBeNull();
-    expect(resolveAnnotationSubmission(keyboardEvent({ isComposing: true }), true)).toBeNull();
-    expect(resolveAnnotationSubmission(keyboardEvent({ key: " " }), true)).toBeNull();
+
+  it("ignores Alt+Enter and an Enter the input method owns", () => {
+    expect(resolveAnnotationSubmission(keyboardEvent({ altKey: true }), true)).toBeNull();
+    expect(resolveAnnotationSubmission(keyboardEvent({ keyCode: 229 }), true)).toBeNull();
   });
 });

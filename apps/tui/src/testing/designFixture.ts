@@ -1,5 +1,12 @@
 import type { TuiActivity, TuiThread, TuiThreadShell } from "../connection/models.ts";
-import { CheckpointRef, EventId, MessageId, ProjectId, ThreadId, TurnId } from "@t3tools/contracts";
+import {
+  CheckpointRef,
+  EventId,
+  MessageId,
+  ProjectId,
+  ThreadId,
+  TurnId,
+} from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";

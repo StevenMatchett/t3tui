@@ -1,4 +1,4 @@
-import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts";
+import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
 import type { TuiThread } from "../../connection/models.ts";
 
 /** Why this thread cannot start a side chat, in the GUI's words, or null when it can. */

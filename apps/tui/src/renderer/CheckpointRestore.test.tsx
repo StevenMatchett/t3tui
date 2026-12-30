@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import { CheckpointRef, MessageId, TurnId } from "@t3tools/contracts";
+import { CheckpointRef, MessageId, TurnId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import { act } from "react";
 import { makeClientFixture } from "../testing/clientFixture.ts";

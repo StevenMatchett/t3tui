@@ -1,12 +1,8 @@
 import type { TuiLatestTurn, TuiThreadShell } from "../connection/models.ts";
 /** @jsxImportSource react */
 import { useEffect, useReducer, useCallback, type ReactNode } from "react";
-import type {
-  EnvironmentId,
-  OrchestrationProjectShell,
-  ProjectId,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
 import { visibleThreadPullRequests } from "@t3tools/shared/threadPullRequests";
 import { threadActivityPhase, type ThreadActivityPhase } from "../features/chat/threadActivity.ts";
 import {

@@ -4,42 +4,44 @@ import type {
   TuiShellState,
   TuiThreadState,
 } from "../connection/models.ts";
+import { EnvironmentId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { UploadChatImageAttachment } from "@t3tools/contracts/chatAttachment";
+import type {
+  VcsCreateWorktreeInput,
+  GitRunStackedActionResult,
+  GitStackedAction,
+  VcsRef,
+  VcsStatusResult,
+} from "@t3tools/contracts/git";
+import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
+import type {
+  ProjectEntry,
+  ProjectSearchEntriesInput,
+  ProjectWriteFileInput,
+} from "@t3tools/contracts/project";
+import type { ProjectCloneStartInput } from "@t3tools/contracts/projectClone";
+import {
+  ProviderInstanceId,
+  ProviderDriverKind,
+  type ProviderInstanceMutation,
+} from "@t3tools/contracts/providerInstance";
+import type { ProviderAuthState, ProviderInstallState } from "@t3tools/contracts/providerSetup";
+import type { PullRequestActionInput, PullRequestListEntry } from "@t3tools/contracts/pullRequest";
+import type { SecretRequestAnswerInput } from "@t3tools/contracts/secretRequest";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import {
   DEFAULT_SERVER_SETTINGS,
   type ServerSettings,
-  type ProjectCloneStartInput,
-  type OrchestrationThreadSearchMatch,
-  type VcsCreateWorktreeInput,
-  EnvironmentId,
-  MessageId,
-  ProjectId,
-  ProviderInstanceId,
-  ProviderDriverKind,
-  type ServerProvider,
-  ThreadId,
-  type OrchestrationProjectShell,
-  type UploadChatImageAttachment,
-  type GitRunStackedActionResult,
-  type GitStackedAction,
-  type VcsRef,
-  type VcsStatusResult,
-  type ProjectEntry,
-  type PullRequestActionInput,
-  type PullRequestListEntry,
-  type ProjectSearchEntriesInput,
-  type ProjectWriteFileInput,
-  type SecretRequestAnswerInput,
-  type ProviderAuthState,
-  type ProviderInstallState,
-  type ProviderInstanceMutation,
   type ServerSettingsPatch,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
+import type { OrchestrationThreadSearchMatch } from "@t3tools/contracts/threadSearch";
 import {
   AVAILABLE_CONNECTION_STATE,
   type SupervisorConnectionState,
 } from "@t3tools/client-runtime/connection";
 
 import { EMPTY_ENVIRONMENT_THREAD_STATE } from "@t3tools/client-runtime/state/threads";
+import { presentThreadState } from "../connection/presentation.ts";
 import { EMPTY_VCS_ACTION_STATE } from "@t3tools/client-runtime/state/vcs";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -137,13 +139,13 @@ export function makeClientFixture(
   });
   const states = details.map((thread) =>
     Atom.make<TuiThreadState>({
-      ...EMPTY_ENVIRONMENT_THREAD_STATE,
+      ...presentThreadState(EMPTY_ENVIRONMENT_THREAD_STATE),
       status: "live",
       data: Option.some(thread),
     }),
   );
   const empty = Atom.make<TuiThreadState>({
-    ...EMPTY_ENVIRONMENT_THREAD_STATE,
+    ...presentThreadState(EMPTY_ENVIRONMENT_THREAD_STATE),
     data: Option.none(),
   });
   const connection = Atom.make<SupervisorConnectionState>({
@@ -438,7 +440,7 @@ export function makeClientFixture(
       details.push(created);
       states.push(
         Atom.make<TuiThreadState>({
-          ...EMPTY_ENVIRONMENT_THREAD_STATE,
+          ...presentThreadState(EMPTY_ENVIRONMENT_THREAD_STATE),
           status: "live",
           data: Option.some(created),
         }),

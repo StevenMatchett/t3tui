@@ -4,15 +4,11 @@ import {
   tuiProtocolCompatibilityError,
   tuiProtocolVersion,
 } from "./protocol.ts";
-import {
-  AuthOrchestrationReadScope,
-  type AuthSessionState,
-  type EnvironmentId,
-  type ExecutionEnvironmentDescriptor,
-  type ServerConfig,
-  WS_METHODS,
-  WsRpcGroup,
-} from "@t3tools/contracts";
+import { AuthOrchestrationReadScope, type AuthSessionState } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ExecutionEnvironmentDescriptor } from "@t3tools/contracts/environment";
+import { WS_METHODS, WsRpcGroup } from "@t3tools/contracts/rpc";
+import type { ServerConfig } from "@t3tools/contracts/server";
 import {
   bootstrapRemoteBearerSession,
   fetchRemoteSessionState,

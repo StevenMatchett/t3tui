@@ -3,7 +3,7 @@ import {
   type ThreadPendingApproval as PendingApproval,
   type ThreadPendingUserInput as PendingUserInput,
 } from "@t3tools/client-runtime/state/thread-requests";
-import type { ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useContext, useState } from "react";
 import type { TuiClient } from "../connection/clientRuntime.ts";
 import {

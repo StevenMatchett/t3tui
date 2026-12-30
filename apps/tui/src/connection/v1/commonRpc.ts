@@ -1,13 +1,8 @@
-import {
-  WsRpcGroup,
-  WS_METHODS,
-  ServerConfig,
-  ServerConfigStreamEvent,
-  WsSubscribeServerConfigRpc,
-  KeybindingsConfigError,
-  ServerSettingsError,
-  EnvironmentAuthorizationError,
-} from "@t3tools/contracts";
+import { EnvironmentAuthorizationError } from "@t3tools/contracts/auth";
+import { KeybindingsConfigError } from "@t3tools/contracts/keybindings";
+import { WsRpcGroup, WS_METHODS, WsSubscribeServerConfigRpc } from "@t3tools/contracts/rpc";
+import { ServerConfig, ServerConfigStreamEvent } from "@t3tools/contracts/server";
+import { ServerSettingsError } from "@t3tools/contracts/settings";
 import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 import { Rpc, RpcClient, RpcGroup } from "effect/rpc";

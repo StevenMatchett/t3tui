@@ -1,6 +1,6 @@
 import { agentFixture } from "../testing/agentFixture.ts";
 import { afterEach, describe, expect, it, vi } from "@effect/vitest";
-import { EventId } from "@t3tools/contracts";
+import { EventId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import { act } from "react";
 import { parseColor, TextAttributes } from "@opentui/core";

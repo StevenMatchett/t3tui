@@ -1,12 +1,8 @@
 import { requestFixture } from "../../testing/requestFixture.ts";
 import type { TuiThread } from "../../connection/models.ts";
 import { describe, expect, it } from "@effect/vitest";
-import {
-  RuntimeRequestId,
-  EventId,
-  TurnId,
-  type UploadChatImageAttachment,
-} from "@t3tools/contracts";
+import { RuntimeRequestId, EventId, TurnId } from "@t3tools/contracts/baseSchemas";
+import type { UploadChatImageAttachment } from "@t3tools/contracts/chatAttachment";
 import * as Option from "effect/Option";
 import { AtomRegistry } from "effect/reactivity";
 import { makeClientFixture } from "../../testing/clientFixture.ts";

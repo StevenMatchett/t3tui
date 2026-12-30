@@ -1,5 +1,6 @@
 import type { TuiThread } from "../../connection/models.ts";
-import type { ModelSelection, ServerProvider, ServerProviderSkill } from "@t3tools/contracts";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ServerProvider, ServerProviderSkill } from "@t3tools/contracts/server";
 import {
   getProviderSkillsForSlashMenu,
   resolveProviderSkillSourceKind,

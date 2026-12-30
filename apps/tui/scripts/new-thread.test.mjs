@@ -7,7 +7,8 @@ import * as NodeOS from "node:os";
 import { it } from "@effect/vitest";
 import { Effect, Option, Stream } from "effect";
 import { AtomRegistry } from "effect/reactivity";
-import { CommandId, ProjectId, WS_METHODS } from "@t3tools/contracts";
+import { CommandId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { createTuiClient } from "../dist/connection/clientRuntime.js";
 import {
   makeTerminalEnvironmentFixture,

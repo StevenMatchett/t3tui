@@ -1,7 +1,7 @@
 /// <reference types="node" />
 // @effect-diagnostics preferSchemaOverJson:off -- This test verifies the exact ordinary JSON representation of supervisor state and secret wrappers.
 
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { assert, describe, it } from "@effect/vitest";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

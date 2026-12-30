@@ -9,19 +9,23 @@ import type { TuiCommand } from "../../connection/commands.ts";
 import {
   CommandId,
   MessageId,
+  type RuntimeRequestId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import {
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-  type RuntimeMode,
-  type ProviderInteractionMode,
-  type RuntimeRequestId,
-  type ModelSelection,
-  type ProviderInstanceId,
-  type ServerProviderSkill,
-  type ProviderApprovalDecision,
-  ThreadId,
   type UploadChatImageAttachment,
   type ChatAttachment,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/chatAttachment";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type {
+  RuntimeMode,
+  ProviderInteractionMode,
+  ProviderApprovalDecision,
+} from "@t3tools/contracts/providerPolicy";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import {
   type ThreadPendingApproval as PendingApproval,
   type ThreadPendingUserInput as PendingUserInput,

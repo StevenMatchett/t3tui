@@ -1,5 +1,5 @@
 import type { TuiThreadShell } from "../../connection/models.ts";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { type AgentAwarenessPhase } from "@t3tools/shared/agentAwareness";
 
 export type ThreadActivityPhase = AgentAwarenessPhase | "idle";

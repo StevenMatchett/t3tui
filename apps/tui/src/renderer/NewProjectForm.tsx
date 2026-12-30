@@ -3,7 +3,8 @@ import {
   ensureBrowseDirectoryPath,
   getBrowseParentPath,
 } from "@t3tools/client-runtime/state/projects";
-import type { FilesystemBrowseEntry, FilesystemBrowseResult, ProjectId } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { FilesystemBrowseEntry, FilesystemBrowseResult } from "@t3tools/contracts/filesystem";
 import * as Option from "effect/Option";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { TuiClient } from "../connection/clientRuntime.ts";

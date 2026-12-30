@@ -1,5 +1,5 @@
 import type { TuiThread, TuiThreadState } from "../../connection/models.ts";
-import type { MessageId } from "@t3tools/contracts";
+import type { MessageId } from "@t3tools/contracts/baseSchemas";
 
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

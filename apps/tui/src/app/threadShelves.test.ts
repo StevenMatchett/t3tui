@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { ProjectId, ThreadId, TurnId } from "@t3tools/contracts";
+import { ProjectId, ThreadId, TurnId } from "@t3tools/contracts/baseSchemas";
 import type { TuiThreadShell } from "../connection/models.ts";
 import { planThreadUndo } from "../features/threads/management.ts";
 import {

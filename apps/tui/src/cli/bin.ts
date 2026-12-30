@@ -2,6 +2,7 @@
 /// <reference types="node" />
 // @effect-diagnostics nodeBuiltinImport:off
 
+import "../i18n.ts";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as NodeProcess from "node:process";

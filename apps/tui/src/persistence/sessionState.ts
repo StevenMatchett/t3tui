@@ -1,10 +1,6 @@
-import {
-  ProjectId,
-  RuntimeMode,
-  ProviderInteractionMode,
-  ProviderInstanceId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { RuntimeMode, ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
 import * as Schema from "effect/Schema";
 import type { Atom } from "effect/reactivity";
 import type { ShellState, SidebarLayout } from "../app/state.ts";

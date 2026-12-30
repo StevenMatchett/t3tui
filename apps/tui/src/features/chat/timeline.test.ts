@@ -1,5 +1,5 @@
 import type { TuiMessage, TuiActivity } from "../../connection/models.ts";
-import { EventId, MessageId, TurnId } from "@t3tools/contracts";
+import { EventId, MessageId, TurnId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "@effect/vitest";
 
 import { projectRecordedThreadTimeline, type TimelineActivityRow } from "./timeline.ts";

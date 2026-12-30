@@ -58,52 +58,60 @@ import {
   BoundedThreadSnapshotLoader,
 } from "@t3tools/client-runtime/state/threads";
 import {
-  WS_METHODS,
-  type ServerSettings,
-  type UploadChatImageAttachment,
-  type ChatAttachment,
   type EnvironmentId,
-  type FilesystemBrowseResult,
-  type OrchestrationThreadSearchMatch,
   CommandId,
   RunId,
   ThreadId,
-  type GitResolvedPullRequest,
-  type ExecutionEnvironmentCapabilities,
-  type ModelSelection,
-  type PullRequestActionInput,
-  type PullRequestActivity,
-  type PullRequestDiffResult,
-  type PullRequestSubmitReviewInput,
-  type PullRequestChecks,
-  type PullRequestDetail,
-  type PullRequestListEntry,
-  type PullRequestListState,
-  type PullRequestRef,
-  type PullRequestStack,
-  type RuntimeMode,
-  type VcsPullResult,
-  type GitRunStackedActionResult,
-  type GitStackedAction,
   type ProjectId,
-  type VcsRef,
-  type VcsStatusResult,
-  type ProjectSearchEntriesInput,
-  type ProjectSearchEntriesResult,
-  type ProjectWriteFileInput,
-  type SecretRequestAnswerInput,
-  type ProviderAuthCancelInput,
-  type ProviderAuthCompleteInput,
-  type ProviderAuthRespondInput,
-  type ProviderAuthStartInput,
-  type ProviderAuthState,
-  type ProviderInstallCancelInput,
-  type ProviderInstallState,
-  type ProviderInstanceId,
-  type ProviderInstanceMutation,
-  type ServerProviderUpdateInput,
-  type ServerSettingsPatch,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { UploadChatImageAttachment, ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
+import type { FilesystemBrowseResult } from "@t3tools/contracts/filesystem";
+import type {
+  GitResolvedPullRequest,
+  VcsPullResult,
+  GitRunStackedActionResult,
+  GitStackedAction,
+  VcsRef,
+  VcsStatusResult,
+} from "@t3tools/contracts/git";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type {
+  ProjectSearchEntriesInput,
+  ProjectSearchEntriesResult,
+  ProjectWriteFileInput,
+} from "@t3tools/contracts/project";
+import type {
+  ProviderInstanceId,
+  ProviderInstanceMutation,
+} from "@t3tools/contracts/providerInstance";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import type {
+  ProviderAuthCancelInput,
+  ProviderAuthCompleteInput,
+  ProviderAuthRespondInput,
+  ProviderAuthStartInput,
+  ProviderAuthState,
+  ProviderInstallCancelInput,
+  ProviderInstallState,
+} from "@t3tools/contracts/providerSetup";
+import type {
+  PullRequestActionInput,
+  PullRequestActivity,
+  PullRequestDiffResult,
+  PullRequestSubmitReviewInput,
+  PullRequestChecks,
+  PullRequestDetail,
+  PullRequestListEntry,
+  PullRequestListState,
+  PullRequestRef,
+  PullRequestStack,
+} from "@t3tools/contracts/pullRequest";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import type { SecretRequestAnswerInput } from "@t3tools/contracts/secretRequest";
+import type { ServerProviderUpdateInput } from "@t3tools/contracts/server";
+import type { ServerSettings, ServerSettingsPatch } from "@t3tools/contracts/settings";
+import type { OrchestrationThreadSearchMatch } from "@t3tools/contracts/threadSearch";
 import { makeNewThreadActions, type NewThreadActions } from "../features/chat/newThread.ts";
 import { makeNewProjectActions, type NewProjectActions } from "../features/projects/newProject.ts";
 import {
@@ -127,6 +135,7 @@ import * as Layer from "effect/Layer";
 import * as Logger from "effect/Logger";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
+import * as ClientState from "@t3tools/client-runtime/state/client-state";
 import {
   createPullRequestEnvironmentAtoms,
   PullRequestDiffLoader,
@@ -367,7 +376,11 @@ const unsupported = () =>
     }),
   );
 const readOnlyCatalog = (
-  operation: "register-connection" | "remove-connection" | "set-connection-enabled",
+  operation:
+    | "register-connection"
+    | "remove-connection"
+    | "set-connection-enabled"
+    | "set-connection-pinned",
 ) =>
   Effect.fail(
     new ConnectionPersistenceError({
@@ -384,12 +397,19 @@ function platformLayer() {
     Layer.succeed(ConnectionTargetStore, {
       list: Effect.succeed([]),
       listDisabled: Effect.succeed([]),
+      listRemoved: Effect.succeed([]),
+      listUnlisted: Effect.succeed([]),
+      listPinned: Effect.succeed([]),
+      listLastConnectedRoutes: Effect.succeed(new Map()),
     }),
     Layer.succeed(ConnectionRegistrationStore, {
       register: () => readOnlyCatalog("register-connection"),
       setRoutes: () => readOnlyCatalog("register-connection"),
       remove: () => readOnlyCatalog("remove-connection"),
       setEnabled: () => readOnlyCatalog("set-connection-enabled"),
+      forgetRemoved: Effect.void,
+      setPinned: () => readOnlyCatalog("set-connection-pinned"),
+      setLastConnectedRoute: () => Effect.void,
     }),
     Layer.succeed(ProfileStore.ConnectionProfileStore, {
       get: () => Effect.succeedNone,
@@ -411,6 +431,7 @@ function platformLayer() {
       saveShell: () => Effect.void,
       loadThread: () => Effect.succeedNone,
       saveThread: () => Effect.void,
+      saveThreadIfNewer: () => Effect.succeed(false),
       removeThread: () => Effect.void,
       loadServerConfig: () => Effect.succeedNone,
       saveServerConfig: () => Effect.void,
@@ -509,12 +530,15 @@ export function createTuiClient(
     }),
   ).pipe(Layer.provideMerge(connections));
   const runtime = Atom.runtime(
-    Layer.mergeAll(
-      ShellSnapshotLoader.layer,
-      BoundedThreadSnapshotLoader.layer,
-      ThreadHistoryController.layer,
-      PullRequestDiffLoader.layer,
-    ).pipe(
+    ClientState.layer().pipe(
+      Layer.provideMerge(
+        Layer.mergeAll(
+          ShellSnapshotLoader.layer,
+          BoundedThreadSnapshotLoader.layer,
+          ThreadHistoryController.layer,
+          PullRequestDiffLoader.layer,
+        ),
+      ),
       Layer.provideMerge(started),
       Layer.provideMerge(platformLayer()),
       Layer.provideMerge(http),
@@ -597,10 +621,14 @@ export function createTuiClient(
     Atom.family((threadId: ThreadId) =>
       Atom.make((get) => {
         const result = get(threads.stateAtom(environmentId, threadId));
-        const detail = AsyncResult.isFailure(result)
-          ? { ...EMPTY_ENVIRONMENT_THREAD_STATE, error: Option.some("Could not load this thread.") }
-          : Option.getOrElse(AsyncResult.value(result), () => EMPTY_ENVIRONMENT_THREAD_STATE);
-        return presentThreadState(detail);
+        return AsyncResult.isFailure(result)
+          ? {
+              ...presentThreadState(EMPTY_ENVIRONMENT_THREAD_STATE),
+              error: Option.some("Could not load this thread."),
+            }
+          : presentThreadState(
+              Option.getOrElse(AsyncResult.value(result), () => EMPTY_ENVIRONMENT_THREAD_STATE),
+            );
       }),
     );
   const connection = Atom.make((get) => {
@@ -641,7 +669,8 @@ export function createTuiClient(
         input: { cwd },
       });
       if (AsyncResult.isFailure(result)) throw gitFailure(result, "Could not read the Git status.");
-      if (!AsyncResult.isSuccess(result)) throw new Error("Could not read the Git status.");
+      if (!AsyncResult.isSuccess(result) || "omitted" in result.value)
+        throw new Error("Could not read the Git status.");
       return result.value;
     },
     run: async (registry, target, input) => {
@@ -1074,7 +1103,7 @@ export function createTuiClient(
           environmentId,
           input: { cwd: target.cwd },
         });
-        if (!AsyncResult.isSuccess(status) || !status.value.isRepo)
+        if (!AsyncResult.isSuccess(status) || "omitted" in status.value || !status.value.isRepo)
           throw new Error("Could not read this project's Git branch.");
         branch = status.value.refName;
       }

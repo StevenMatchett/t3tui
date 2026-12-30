@@ -1,5 +1,5 @@
 import { makeV1CommonClient } from "./commonRpc.ts";
-import { EnvironmentAuthorizationError } from "@t3tools/contracts";
+import { EnvironmentAuthorizationError } from "@t3tools/contracts/auth";
 import { EnvironmentSupervisor } from "@t3tools/client-runtime/connection";
 import {
   type WsRpcProtocolClient,

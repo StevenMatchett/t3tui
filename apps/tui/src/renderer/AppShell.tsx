@@ -1,4 +1,4 @@
-import type { OrchestrationProjectShell } from "@t3tools/contracts";
+import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
 import type { TuiThreadShell } from "../connection/models.ts";
 import { useAtomValue, RegistryContext } from "@effect/atom-react";
 import { useRenderer, useSelectionHandler, useTerminalDimensions } from "@opentui/react";

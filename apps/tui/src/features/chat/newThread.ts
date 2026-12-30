@@ -1,14 +1,9 @@
 import type { TuiShellState } from "../../connection/models.ts";
 import type { TuiCommand } from "../../connection/commands.ts";
-import {
-  CommandId,
-  ThreadId,
-  type ModelSelection,
-  type ProjectId,
-  type RuntimeMode,
-  type VcsCreateWorktreeInput,
-  type VcsCreateWorktreeResult,
-} from "@t3tools/contracts";
+import { CommandId, ThreadId, type ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { VcsCreateWorktreeInput, VcsCreateWorktreeResult } from "@t3tools/contracts/git";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 
 import type { SupervisorConnectionState } from "@t3tools/client-runtime/connection";
 import * as DateTime from "effect/DateTime";

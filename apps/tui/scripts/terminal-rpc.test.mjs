@@ -7,7 +7,7 @@ import { it, vi } from "@effect/vitest";
 import { useAtomValue } from "@effect/atom-react";
 import { EmbeddedTerminalRenderable } from "@opentui/core";
 import { MouseButtons } from "@opentui/core/testing";
-import { WS_METHODS } from "@t3tools/contracts";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { terminalOutputText } from "@t3tools/client-runtime/state/terminal";
 import { Effect, SubscriptionRef } from "effect";
 import { Atom, AtomRegistry } from "effect/reactivity";

@@ -4,7 +4,7 @@ The fork keeps complete T3 Code history. The integration branch is `tui-main`. `
 `https://github.com/pingdotgg/t3code.git`. Push access to `upstream` should remain disabled in local
 clones.
 
-[`UPSTREAM_BASE`](../../UPSTREAM_BASE) records the source commit used to start the fork. The
+[`UPSTREAM_BASE`](../../UPSTREAM_BASE) records the upstream commit the fork last merged. The
 [patch ledger](./upstream-patches.md) records changes to upstream-owned files so a merge conflict
 has context.
 
@@ -30,4 +30,5 @@ Do not run a development server against the user's live T3 home. Follow the repo
 runbook and use worktree-local state.
 
 After checks pass, record the merged upstream commit in the integration commit and release notes.
-`UPSTREAM_BASE` remains the historical fork point; do not rewrite it on each merge.
+Set `UPSTREAM_BASE` to that commit in the same merge: `t3tui --version` prints it, and
+`pnpm fork:check-base` checks that the fork descends from it.

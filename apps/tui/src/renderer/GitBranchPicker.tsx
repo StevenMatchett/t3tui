@@ -1,6 +1,7 @@
 import { RegistryContext } from "@effect/atom-react";
 import { deriveLocalBranchNameFromRemoteRef } from "@t3tools/shared/git";
-import type { ThreadId, VcsRef } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { VcsRef } from "@t3tools/contracts/git";
 import { useContext, useEffect, useState } from "react";
 import type { TuiClient } from "../connection/clientRuntime.ts";
 import { Stack, Text } from "../ui/primitives.tsx";

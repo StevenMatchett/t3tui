@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { conversationLines } from "./conversationLines.ts";
 import type { TimelineRow } from "../features/chat/timeline.ts";
-import { EventId, MessageId, TurnId } from "@t3tools/contracts";
+import { EventId, MessageId, TurnId } from "@t3tools/contracts/baseSchemas";
 
 const base = {
   turnId: TurnId.make("turn-1"),

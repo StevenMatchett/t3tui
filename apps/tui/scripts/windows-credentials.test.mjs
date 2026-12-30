@@ -5,7 +5,7 @@ import * as NodePath from "node:path";
 import * as NodeProcess from "node:process";
 import { it } from "@effect/vitest";
 import { Effect } from "effect";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { makeTuiCredentialStore } from "../dist/connection/credentialStore.js";
 
 if (NodeProcess.platform !== "win32") {

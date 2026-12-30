@@ -4,13 +4,8 @@
 // Requires ImageMagick, FFmpeg, and a JetBrains Mono font (Nerd Font builds also work).
 import { it, expect } from "@effect/vitest";
 import { MouseButtons } from "@opentui/core/testing";
-import {
-  CheckpointRef,
-  EventId,
-  MessageId,
-  TurnId,
-  type OrchestrationThreadActivity,
-} from "@t3tools/contracts";
+import type { OrchestrationThreadActivity } from "../src/connection/v1/contracts.ts";
+import { CheckpointRef, EventId, MessageId, TurnId } from "@t3tools/contracts/baseSchemas";
 import { EMPTY_TERMINAL_BUFFER_STATE } from "@t3tools/client-runtime/state/terminal";
 import { Atom, AtomRegistry, AsyncResult } from "effect/reactivity";
 import * as Option from "effect/Option";
@@ -143,7 +138,7 @@ it.skipIf(!process.env.T3_TUI_MEDIA_DIR)(
       diffs: {
         ...fixture.client.diffs,
         fullThreadDiff: ({ input }: Parameters<typeof fixture.client.diffs.fullThreadDiff>[0]) =>
-          Atom.make(AsyncResult.success({ ...input, diff })),
+          Atom.make(AsyncResult.success({ ...input, fromTurnCount: 0, diff })),
       },
     };
     const driver = await createTuiTestDriver(<AppShell client={client} searchDebounceMs={0} />, {
@@ -277,6 +272,7 @@ it.skipIf(!process.env.T3_TUI_MEDIA_DIR)(
             status: "running",
             version: 1,
             output: {
+              ...EMPTY_TERMINAL_BUFFER_STATE.output,
               generation: 1,
               resetVersion: 0,
               nextOffset: terminalText.length,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { ThreadId, TurnId } from "@t3tools/contracts";
+import { ThreadId, TurnId } from "@t3tools/contracts/baseSchemas";
 import { createSoundTracker } from "./notificationSounds.ts";
 
 type Thread = Parameters<ReturnType<typeof createSoundTracker>>[0][number];

@@ -39,6 +39,7 @@
     "@t3tools/shared": "workspace:*",
     "beautiful-mermaid": "1.1.3",
     "effect": "catalog:",
+    "gt-i18n": "12.0.0",
     "marked": "17.0.1",
     "react": "catalog:",
     "react-devtools-core": "catalog:",

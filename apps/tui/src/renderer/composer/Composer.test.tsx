@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { MouseButtons } from "@opentui/core/testing";
-import { TurnId } from "@t3tools/contracts";
+import { TurnId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import { act } from "react";
 import { makeClientFixture } from "../../testing/clientFixture.ts";

@@ -1,6 +1,6 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { useRenderer } from "@opentui/react";
-import type { ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import { useContext, useMemo, useState } from "react";
 import type { TuiClient } from "../connection/clientRuntime.ts";

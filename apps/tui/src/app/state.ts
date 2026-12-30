@@ -1,4 +1,4 @@
-import type { MessageId, ProjectId, ThreadId } from "@t3tools/contracts";
+import type { MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { SETTLED_FIRST_PAGE, SETTLED_NEXT_PAGE, type CollapsibleShelf } from "./threadShelves.ts";
 
 export const SHELL_ROUTES = ["projects", "threads", "conversation"] as const;

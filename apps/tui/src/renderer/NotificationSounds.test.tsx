@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import { act } from "react";
 import * as Option from "effect/Option";
-import { TurnId } from "@t3tools/contracts";
+import { TurnId } from "@t3tools/contracts/baseSchemas";
 import { createTuiTestDriver } from "../testing/driver.tsx";
 import { makeClientFixture } from "../testing/clientFixture.ts";
 import { AppShell } from "./AppShell.tsx";

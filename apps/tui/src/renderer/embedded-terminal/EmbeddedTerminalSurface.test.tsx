@@ -5,7 +5,7 @@ import { lightTheme } from "../../ui/theme.ts";
 import { EmbeddedTerminalRenderable } from "@opentui/core";
 import { testRender } from "@opentui/react/test-utils";
 import type { TerminalOutputState } from "@t3tools/client-runtime/state/terminal";
-import { TERMINAL_SEQUENCE_GROUND } from "@t3tools/contracts";
+import { TERMINAL_SEQUENCE_GROUND } from "@t3tools/contracts/terminal";
 import {
   act,
   StrictMode,

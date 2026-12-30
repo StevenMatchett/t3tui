@@ -4,11 +4,10 @@ import * as Schema from "effect/Schema";
 import * as SchemaIssue from "effect/SchemaIssue";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 import * as Struct from "effect/Struct";
-import { OrchestrationMessageContext } from "@t3tools/contracts";
-import { ProviderOptionSelections } from "@t3tools/contracts";
-import { RepositoryIdentity, ThreadEnvMode } from "@t3tools/contracts";
+import { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
+import { ProviderOptionSelections } from "@t3tools/contracts/model";
+import { RepositoryIdentity, ThreadEnvMode } from "@t3tools/contracts/environment";
 import {
-  OrchestrationV2AppThreadLineage,
   RuntimeRequestId as ApprovalRequestId,
   CheckpointRef,
   ClientSurface,
@@ -24,15 +23,16 @@ import {
   TrimmedNonEmptyString,
   TrimmedString,
   TurnId,
-} from "@t3tools/contracts";
-import { ProviderInstanceId } from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { OrchestrationV2AppThreadLineage } from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   PullRequestActor,
   PullRequestChecksState,
   PullRequestMergeability,
   PullRequestReviewDecision,
   PullRequestState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 
 /**
  * `ModelSelection` — selection of a model on a configured provider instance.

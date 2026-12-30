@@ -1,4 +1,4 @@
-import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import type { TuiContextUsage } from "../../connection/models.ts";
 
 /** How full the active provider thread's context is, when the provider reports it. */

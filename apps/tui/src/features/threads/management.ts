@@ -1,6 +1,6 @@
 import type { TuiCommand } from "../../connection/commands.ts";
 import type { TuiThreadShell } from "../../connection/models.ts";
-import { CommandId, type ThreadId } from "@t3tools/contracts";
+import { CommandId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import { threadWokeAt } from "@t3tools/client-runtime/state/thread-settled";
 import type { AtomRegistry } from "effect/reactivity";
 

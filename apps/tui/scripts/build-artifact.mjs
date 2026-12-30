@@ -1,15 +1,14 @@
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
+import * as NodeModule from "node:module";
 import * as NodeOS from "node:os";
 import * as NodeProcess from "node:process";
 import * as NodeURL from "node:url";
 import * as NodeCrypto from "node:crypto";
 import { build } from "vite-plus/pack";
-import {
-  isExternalCliDependency,
-  selectCliRuntimeExternalDependencies,
-} from "../../../scripts/lib/cli-external-packages.ts";
+import { selectCliRuntimeExternalDependencies } from "../../../scripts/lib/cli-external-packages.ts";
 import { generateThirdPartyLicenseManifest } from "../../../scripts/lib/third-party-licenses.ts";
+import serverConfig from "../../server/vite.config.ts";
 import { inspectTuiNodeVersion } from "./runtime-compatibility.mjs";
 import { stageRuntimePackages } from "./stage-runtime.mjs";
 
@@ -118,30 +117,42 @@ export async function buildTuiArtifact({ directory } = {}) {
         __TUI_SERVER_ENTRY__: JSON.stringify("./server/bin.mjs"),
       },
     });
+    // The server's own build settings, so an upstream change to them reaches this package too.
+    const { banner: _banner, ...serverPack } = serverConfig.pack;
+    const serverOutput = NodePath.join(output, "server");
     await build({
       ...common,
-      entry: {
-        bin: NodePath.join(serverDirectory, "src/bin.ts"),
-        "claude-history-worker": NodePath.join(serverDirectory, "src/claude-history-worker.ts"),
-      },
-      outDir: NodePath.join(output, "server"),
-      // Matches apps/server/vite.config.ts: jsonc-parser's UMD main requires its own files at runtime.
-      alias: { "jsonc-parser": "jsonc-parser/lib/esm/main.js" },
-      deps: {
-        alwaysBundle: (id) => !isExternalCliDependency(id),
-        neverBundle: isExternalCliDependency,
-        onlyBundle: false,
-      },
+      ...serverPack,
+      cwd: serverDirectory,
+      clean: false,
+      sourcemap: false,
+      outDir: serverOutput,
+      plugins: [...common.plugins, ...serverPack.plugins],
       define: {
+        ...serverPack.define,
+        // A maintainer's own relay and sign-in settings must not reach the package.
+        ...Object.fromEntries(
+          Object.keys(serverPack.define)
+            .filter((name) => /^__T3CODE_BUILD_(?:RELAY|CLERK)_/.test(name))
+            .map((name) => [name, JSON.stringify("")]),
+        ),
         __T3CODE_BUILD_CHANNEL__: JSON.stringify("latest"),
-        __T3CODE_BUILD_RELAY_URL__: JSON.stringify(""),
-        __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__: JSON.stringify(""),
-        __T3CODE_BUILD_CLERK_CLI_OAUTH_CLIENT_ID__: JSON.stringify(""),
-        __T3CODE_BUILD_RELAY_CLIENT_OTLP_TRACES_URL__: JSON.stringify(""),
-        __T3CODE_BUILD_RELAY_CLIENT_OTLP_TRACES_DATASET__: JSON.stringify(""),
-        __T3CODE_BUILD_RELAY_CLIENT_OTLP_TRACES_TOKEN__: JSON.stringify(""),
       },
     });
+    // The server's build reads document text with the web client's engines, which the TUI lacks.
+    const officeAssets = NodePath.join(serverOutput, "client/assets");
+    await NodeFSP.mkdir(officeAssets, { recursive: true });
+    const serverRequire = NodeModule.createRequire(NodePath.join(serverDirectory, "package.json"));
+    for (const [name, engine] of [
+      ["@betteroffice/docx", "generated/edit/docx_edit_bg"],
+      ["@betteroffice/pptx", "generated/pptx_wasm_bg"],
+      ["@betteroffice/xlsx", "generated/xlsx_wasm_bg"],
+    ]) {
+      await NodeFSP.copyFile(
+        NodePath.join(NodePath.dirname(serverRequire.resolve(name)), `${engine}.wasm`),
+        NodePath.join(officeAssets, `${NodePath.basename(engine)}-tui.wasm`),
+      );
+    }
     const inventory = await stageRuntimePackages({
       roots: [
         ...rendererPackages.map((name) => ({ name, fromDirectory: tuiDirectory })),

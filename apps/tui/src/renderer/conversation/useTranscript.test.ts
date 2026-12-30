@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { EventId, MessageId, TurnId } from "@t3tools/contracts";
+import { EventId, MessageId, TurnId } from "@t3tools/contracts/baseSchemas";
 import type { TimelineRow } from "../../features/chat/timeline.ts";
 import { conversationLines } from "../../ui/conversationLines.ts";
 import { promptStarts } from "./useTranscript.ts";

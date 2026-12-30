@@ -30,6 +30,48 @@ async function fixture(run) {
   }
 }
 
+NodeTest.test(
+  "stages only the target platform's onnxruntime binaries, without its download script",
+  () =>
+    fixture(async ({ root, output, pkg }) => {
+      const onnx = await pkg(root, "onnxruntime-node", {
+        scripts: { postinstall: "node ./script/install" },
+      });
+      const files = [
+        "darwin/arm64/libonnxruntime.1.dylib",
+        "darwin/arm64/libonnxruntime.1.31.1.dylib",
+        "darwin/arm64/onnxruntime_binding.node",
+        "linux/arm64/onnxruntime_binding.node",
+        "linux/x64/onnxruntime_binding.node",
+      ];
+      for (const file of files) {
+        const path = NodePath.join(onnx, "bin/napi-v6", file);
+        await NodeFSP.mkdir(NodePath.dirname(path), { recursive: true });
+        await NodeFSP.writeFile(path, "");
+      }
+      await stageRuntimePackages({
+        roots: [{ name: "onnxruntime-node", fromDirectory: root }],
+        destination: NodePath.join(output, "node_modules"),
+        target,
+      });
+      const staged = await NodeFSP.readdir(
+        NodePath.join(output, "node_modules/onnxruntime-node/bin/napi-v6"),
+        { recursive: true },
+      );
+      NodeAssert.deepEqual(staged.map((path) => path.split(NodePath.sep).join("/")).sort(), [
+        "darwin",
+        "darwin/arm64",
+        "darwin/arm64/libonnxruntime.1.dylib",
+        "darwin/arm64/onnxruntime_binding.node",
+      ]);
+      const manifest = await NodeFSP.readFile(
+        NodePath.join(output, "node_modules/onnxruntime-node/package.json"),
+        "utf8",
+      );
+      NodeAssert.equal(JSON.parse(manifest).scripts, undefined);
+    }),
+);
+
 NodeTest.test("stages exact dependency versions and shared peers without checkout symlinks", () =>
   fixture(async ({ root, output, pkg }) => {
     const a = await pkg(
