@@ -118,7 +118,8 @@ jobs:
     needs: [plan, verify]
     if: needs.plan.outputs.platforms != ''
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    # The Intel Mac needs about 23 minutes before it saves its pnpm cache, which can take 10 more.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
